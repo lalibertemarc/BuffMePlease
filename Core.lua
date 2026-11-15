@@ -481,11 +481,34 @@ end
 local current -- last Evaluate() result for the target, nil when it isn't a friendly player
 local Update  -- refreshes the buttons and tooltip; defined below
 
+-- Mouse clicks act on the release, and not at all after a drag: with key-down buttons the press itself clicked, so a
+-- Shift-drag to move the icons also asked. Key bindings act on the press or the release, per the CVar. Both halves
+-- are registered; a down click with that mouse button held over the icon is the mouse, anything else a binding.
+local function Clicked(b, button, down)
+    if down then
+        b.pressed = IsMouseButtonDown(button) and b:IsMouseOver() or false
+        b.dragged = false
+        if b.pressed then return false end
+        return GetCVarBool("ActionButtonUseKeyDown")
+    end
+    if b.pressed then
+        b.pressed = false
+        return not b.dragged
+    end
+    return not GetCVarBool("ActionButtonUseKeyDown")
+end
+
+local function OnClick(action)
+    return function(b, button, down)
+        if Clicked(b, button, down) then action(button) end
+    end
+end
+
 local function IconButton(name, parent, size)
     local b = CreateFrame("Button", name, parent)
     b:SetSize(size, size)
     b:RegisterForDrag("LeftButton")
-    b:RegisterForClicks(GetCVarBool("ActionButtonUseKeyDown") and "LeftButtonDown" or "LeftButtonUp")
+    b:RegisterForClicks("LeftButtonDown", "LeftButtonUp")
     b:EnableMouse(false)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 
@@ -512,18 +535,17 @@ btn.check:SetPoint("BOTTOMRIGHT", 4, -4)
 btn.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
 
 -- Right-click opens the options (personality); the key binding always clicks LeftButton.
-local keyDown = GetCVarBool("ActionButtonUseKeyDown")
-btn:RegisterForClicks(keyDown and "LeftButtonDown" or "LeftButtonUp", keyDown and "RightButtonDown" or "RightButtonUp")
-btn:SetScript("OnClick", function(_, button)
+btn:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonDown", "RightButtonUp")
+btn:SetScript("OnClick", OnClick(function(button)
     if button == "RightButton" then return OpenSettings() end
     Ask()
-end)
+end))
 
 -- Child of the ask button: moves and fades with it.
 local thanks = IconButton("BuffMePleaseThanksButton", btn, 32)
 thanks:SetPoint("LEFT", btn, "RIGHT", 8, 0)
 thanks.icon:SetTexture(ns.THANKS_ICON)
-thanks:SetScript("OnClick", Thank)
+thanks:SetScript("OnClick", OnClick(Thank))
 
 local function ApplyPosition()
     local p = BuffMePleaseDB.pos
@@ -540,8 +562,9 @@ local function ApplyPosition()
 end
 
 -- Dragging either button moves the pair.
-local function DragStart()
+local function DragStart(self)
     if BuffMePleaseDB.locked and not IsShiftKeyDown() then return end
+    self.dragged = true -- the release that ends this drag isn't a click
     btn:StartMoving()
     btn.moving = true
 end

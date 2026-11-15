@@ -1,5 +1,9 @@
 # Buff Me Please
 
+## v1.4.4
+
+- **Moving the icons no longer asks.** Shift-dragging the ask or thanks icon used to say a line the moment you pressed it. A mouse click now asks when you let go, and not at all after a drag; your key binding works as before.
+
 ## v1.4.3
 
 - Listed under **Roleplay** in the game's AddOns list, next to other roleplay addons.
