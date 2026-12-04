@@ -972,6 +972,34 @@ ns.CLENCHES = { "nngh", "mmf", "hkk", "tss" }
 ns.CLENCH_CHANCE = 0.35
 ns.STUTTER_CHANCE = 0.3
 
+-- Mouthful (talking with food in your mouth), laid over any accent: spelling swaps as the undead ones.
+ns.MOUTHS = {
+    bite = {
+        { from = "th", to = "f" },
+        { from = "sh", to = "fh" },
+        { from = "ch", to = "fh" },
+        { from = "ss", to = "ff" },
+        { from = "s", to = "ff", ahead = "%f[^%w_]" },
+    },
+    stuffed = {
+        { from = "th", to = "f" },
+        { from = "sh", to = "fh" },
+        { from = "ch", to = "fh" },
+        { from = "ss", to = "ff" },
+        { from = "s", to = "f" },
+        { from = "z", to = "f" },
+        { from = "c", to = "f", ahead = "[eiy]" },
+        { from = "t", to = "ff", ahead = "%f[^%w_]" },
+        { from = "r", to = "w" },
+        { from = "l", to = "w", ahead = "[aeiouy]" },
+    },
+}
+-- Sometimes one of these mid-line, at a comma or between sentences; the odd swallow at the end.
+ns.CHEWS = { "nom", "chomp", "munch", "mmh" }
+ns.CHEW_CHANCE = { bite = 0.4, stuffed = 0.7 }
+ns.SWALLOWS = { bite = { "*gulp*", "*chomp*", "*munch*", "*crunch*", "*smacks lips*", "Mmf." }, stuffed = { "*sprays crumbs*", "*gulp* Pardon.", "*chokes, swallows*", "Mmmf!", "*munch munch munch*", "*chews loudly*" } }
+ns.SWALLOW_CHANCE = { bite = 0.6, stuffed = 0.9 }
+
 ns.TAGS = { troll = { ", mon" }, dwarf = { ", lad" }, orc = {  }, tauren = { ", little one" } }
 ns.TAG_CHANCE = { troll = 0.55, dwarf = 0.45, orc = 0, tauren = 0 }
 ns.TAG_CHANCE_THICK = { troll = 0.65, dwarf = 0.35, orc = 0, tauren = 0.2 }

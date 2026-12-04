@@ -503,15 +503,34 @@ local function Build(p, drop)
     return p.tidy and Tidy(line) or line
 end
 
-function ns.Speak(accent, line, thick, max)
-    if not accent or accent == "none" or not ns.WORDS then return line end
-    if accent ~= "undead" and not ns.WORDS[accent] then return line end
+-- rules.mouthful: the line said with a mouth full ("bite" or "stuffed"), over whatever accent it already has.
+-- Returns the line and the swallow to put after it, if any.
+local function Mouthful(line, mouth)
+    line = Respell(line, ns.MOUTHS[mouth])
+    if random() < ns.CHEW_CHANCE[mouth] then line = Drool(line, ns.CHEWS) end
+    if not EndsInSound(line) and random() < ns.SWALLOW_CHANCE[mouth] then return line, Pick(ns.SWALLOWS[mouth]) end
+    return line
+end
+
+-- mouth: nil, or "bite"/"stuffed" to say it with a mouth full too (also with accent "none").
+function ns.Speak(accent, line, thick, max, mouth)
+    if not (ns.MOUTHS and ns.MOUTHS[mouth]) then mouth = nil end
+    if not accent or accent == "none" or not ns.WORDS or accent ~= "undead" and not ns.WORDS[accent] then
+        accent = nil
+    end
+    if not accent and not mouth then return line end
     local text, saved = Protect(line)
-    local p = Parts(accent, text, thick)
+    local p = accent and Parts(accent, text, thick) or { core = text }
     local out
     for drop = 0, 3 do
-        out = Restore(Build(p, drop), saved)
+        local said, swallow = Build(p, drop), nil
+        if mouth then said, swallow = Mouthful(said, mouth) end
+        out = Restore(swallow and said .. " " .. swallow or said, saved)
         if not max or #out <= max then break end
+        if swallow then -- the swallow goes before any of the accent's extras
+            out = Restore(said, saved)
+            if #out <= max then break end
+        end
     end
     return out
 end
