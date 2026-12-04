@@ -1,5 +1,9 @@
 # Buff Me Please
 
+## Unreleased
+
+- **Talking with your mouth full.** With EzAccent's `/acc mouth bite` or `/acc mouth stuffed` on, your requests and thanks come out muffled too, and swallow with `/acc mouth off`. Nothing changes without EzAccent.
+
 ## v1.4.4
 
 - **Moving the icons no longer asks.** Shift-dragging the ask or thanks icon used to say a line the moment you pressed it. A mouse click now asks when you let go, and not at all after a drag; your key binding works as before.

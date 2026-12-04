@@ -250,6 +250,11 @@ end
 
 local function Cap(s) return s:sub(1, 1):upper() .. s:sub(2) end
 
+-- EzAccent's /acc mouth, read as each line is made: "bite" or "stuffed" while your mouth is full there, else nil.
+local function Mouth()
+    return EzAccentAPI and EzAccentAPI.GetMouth and EzAccentAPI.GetMouth() or nil
+end
+
 local function ToHer(said, text)
     for _, w in ipairs(ns.TO_HER) do
         local typed = false
@@ -293,13 +298,13 @@ local function Line(kind, name, buffName, unit)
     -- Function replacements, so a "%" in a name can't break gsub.
     local text = lines[i]:gsub("{(%a+)}", function(key) if not AFTER[key] then return fill[key] end end)
     local function Filled(s) return (s:gsub("{(%a+)}", function(key) if AFTER[key] then return fill[key] end end)) end
-    local accent = ChosenAccent()
-    if accent then
+    local accent, mouth = ChosenAccent(), Mouth()
+    if accent or mouth then
         local grow = 0
         for key in text:gmatch("{(%a+)}") do
             if AFTER[key] then grow = grow + #fill[key] - #key - 2 end
         end
-        local said = ns.Speak(accent, text, Thick(), ns.MAX_CHAT - math.max(grow, 0))
+        local said = ns.Speak(accent, text, Thick(), ns.MAX_CHAT - math.max(grow, 0), mouth)
         if Sex(unit) == 3 then said = ToHer(said, text) end
         said = Filled(said)
         if #said <= ns.MAX_CHAT then return said end
