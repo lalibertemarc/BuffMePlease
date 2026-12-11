@@ -1,6 +1,6 @@
 # Buff Me Please
 
-## Unreleased
+## v1.5.0
 
 - **Talking with your mouth full.** With EzAccent's `/acc mouth bite` or `/acc mouth stuffed` on, your requests and thanks come out muffled too, and swallow with `/acc mouth off`. Nothing changes without EzAccent.
 
